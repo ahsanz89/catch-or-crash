@@ -26,6 +26,12 @@
       "image": "./assets/splash.png",
       "resizeMode": "cover",
       "backgroundColor": "#0E1630"
+    },
+    "owner": "ahsanzaheer89s-team",
+    "extra": {
+      "eas": {
+        "projectId": "c7f00c54-5673-4885-9c34-ab0cff1a7300"
+      }
     }
   }
 }
