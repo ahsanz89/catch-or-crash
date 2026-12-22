@@ -1,0 +1,34 @@
+# Builds an APK for trying the game on a phone. It is signed with the public debug key, so it is
+# for testing only: Google Play needs the signed bundle from `eas build --profile production`.
+name: android test build
+on:
+  push:
+    branches: [feature/rebuild]
+    paths-ignore: ['**.md', 'design/**', 'docs/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+        env: { CI: 1 }
+      - run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+        working-directory: android
+      - name: Show what the app asks for
+        run: |
+          tool=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2
+          $tool dump badging android/app/build/outputs/apk/release/app-release.apk | grep -E "^package|targetSdk|uses-permission"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-test-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
