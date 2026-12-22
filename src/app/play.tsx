@@ -4,6 +4,7 @@ import { AppState, BackHandler, ScrollView, StyleSheet, Text, View, useWindowDim
 import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CATCH_RATES } from '../audio/sounds';
+import { WORLD } from '../engine/config';
 import { DISHES, TWISTS, twistName } from '../engine/menu';
 import { activeMissions, missingDishes, settleRun, type RunResult, type Settled } from '../engine/meta';
 import type { GameEvent, Served } from '../engine/types';
@@ -215,7 +216,7 @@ function Results({ outcome }: { outcome: Outcome }) {
   return (
     <>
       <View style={{ alignItems: 'center' }}>
-        <Text accessibilityRole="header" style={[text.title, { fontSize: 22, lineHeight: 30, textAlign: 'center' }]}>{closed ? 'Closing time!' : 'Everyone’s in stitches!'}</Text>
+        <Text accessibilityRole="header" style={[text.title, { fontSize: 22, lineHeight: 30, textAlign: 'center' }]}>{closed ? (run.dishes >= WORLD.fullShift ? 'You fed the whole town!' : 'Closing time!') : 'Everyone’s in stitches!'}</Text>
         <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: F.display, fontSize: 50, lineHeight: 64, color: C.ink, paddingRight: 8 }}>{run.score.toLocaleString()}</Text>
         <Text style={[text.strong, { color: newBest ? C.good : C.inkSoft }]}>{newBest ? 'New best!' : `Best ${progress.best.toLocaleString()}`}</Text>
       </View>

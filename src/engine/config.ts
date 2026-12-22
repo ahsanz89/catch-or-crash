@@ -31,11 +31,19 @@ export const WORLD = {
   /** Share of the bell that must be left for the third star. */
   quickShare: 0.45,
   easyOrders: 6,
+  /** A full shift. Serving this many is the best a player can do; the score then depends on how well. */
+  fullShift: 50,
 };
 /** The simulation always advances in fixed steps, so a seed plus inputs replays identically. */
 export const STEP = 1 / 120;
 /** Reusable on-screen views for falling things. */
 export const SLOTS = 16;
+
+/** 0 until plate 14, 1 from plate 50. */
+function rushFor(served: number): number {
+  'worklet';
+  return Math.max(0, Math.min(1, (served - 14) / 36));
+}
 
 export interface Level {
   /** Seconds from the awning to the plate. */
@@ -54,12 +62,12 @@ export interface Level {
 export function levelFor(served: number, easy: boolean): Level {
   'worklet';
   const k = easy ? 0 : Math.min(1, served / 14);
-  // The supper rush: a second, gentler climb for players who are still going.
-  const rush = easy ? 0 : Math.max(0, Math.min(1, (served - 14) / 20));
-  const interval = easy ? 1.45 : 1.2 - 0.42 * k - 0.1 * rush;
+  // The supper rush keeps climbing, slowly, for players who are still going.
+  const rush = easy ? 0 : rushFor(served);
+  const interval = easy ? 1.45 : 1.2 - 0.42 * k - 0.2 * rush;
   const stagger = easy ? 0 : 0.14 * k - 0.03 * rush;
   return {
-    fall: easy ? 2.9 : 2.45 - 0.9 * k - 0.2 * rush,
+    fall: easy ? 2.9 : 2.45 - 0.9 * k - 0.42 * rush,
     interval,
     stagger,
     decoys: easy ? 1 : served === 0 ? 1 : Math.min(3, 1 + Math.floor(k * 3)),
@@ -72,6 +80,6 @@ export function levelFor(served: number, easy: boolean): Level {
 export function bellFor(steps: number, served: number): number {
   'worklet';
   const l = levelFor(served, false);
-  const slack = 2 - 0.5 * Math.max(0, Math.min(1, (served - 14) / 20));
+  const slack = 2 - 0.5 * rushFor(served);
   return 5 + (l.fall + steps * l.interval) * slack;
 }

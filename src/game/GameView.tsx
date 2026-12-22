@@ -272,7 +272,7 @@ const Falling = memo(function Falling({ slot, kind, game, frame, pile, stage, hi
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: h }, style]}>
       {hint ? <Animated.View style={[{ position: 'absolute', left: (w - r) / 2, top: h * 0.62 - r / 2, width: r, height: r, borderRadius: r / 2, borderWidth: 4 * scale, borderColor: C.paper, backgroundColor: '#FFFFFF55' }, ring]} /> : null}
-      {kind ? <Food kind={kind} size={w} /> : null}
+      {kind ? <View><Food kind={kind} size={w} /></View> : null}
     </Animated.View>
   );
 });

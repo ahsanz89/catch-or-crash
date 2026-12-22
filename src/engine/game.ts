@@ -247,6 +247,11 @@ function afterServe(s: GameState, events: GameEvent[]): void {
     events.push('over');
     return;
   }
+  if (s.mode === 'shift' && n >= WORLD.fullShift) {
+    s.phase = 'done';
+    events.push('done');
+    return;
+  }
   if (s.mode === 'shift' && n % (s.easy ? 3 : WORLD.waveEvery) === 0) {
     s.stage = 'wave';
     s.waveLeft = WORLD.waveDrops;

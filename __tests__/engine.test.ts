@@ -99,8 +99,8 @@ describe('fairness', () => {
     const G = 2; // grid in world units
     const n = Math.floor((WORLD.maxX - WORLD.minX) / G) + 1;
     let checked = 0;
-    for (const easy of [false, true]) for (let seed = 1; seed <= 60; seed++) {
-      const { items } = schedule(seed, easy ? 6 : 40, easy);
+    for (const easy of [false, true]) for (let seed = 1; seed <= 40; seed++) {
+      const { items } = schedule(seed, easy ? 6 : 50, easy);
       let can: boolean[] = Array(n).fill(false);
       can[(180 - WORLD.minX) / G] = true;
       let t = 0;
@@ -122,12 +122,13 @@ describe('fairness', () => {
         checked++;
       }
     }
-    expect(checked).toBeGreaterThan(15000);
+    expect(checked).toBeGreaterThan(20000);
   });
 
-  it('a careful player who sees only the screen serves 40 dishes without one silly plate', () => {
+  it('a careful player who sees only the screen finishes the full 50-plate shift without one silly plate', () => {
     for (let seed = 1; seed <= 60; seed++) {
-      const { s, events } = playBot({ seed, delay: 0.2, slop: 8, speed: 700, until: (g) => g.served.length >= 40 });
+      const { s, events } = playBot({ seed, delay: 0.2, slop: 8, speed: 700, until: () => false });
+      expect(s).toMatchObject({ phase: 'done', giggles: 0 }); expect(s.served).toHaveLength(WORLD.fullShift);
       if (events.includes('giggle') || events.includes('bell')) throw new Error(`seed ${seed}: silly plate after ${s.served.length}`);
     }
   });
@@ -140,7 +141,7 @@ describe('fairness', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = createGame({ seed });
       start(s);
-      s.served = Array(40).fill({ dish: 0, stars: 1, twist: null, layers: [] });
+      s.served = Array(49).fill({ dish: 0, stars: 1, twist: null, layers: [] });
       for (let i = 0; i < 60 * 40; i++) {
         s.x = -999; s.target = -999; s.bell = 99;
         if (!advance(s, 1 / 60).includes('spawn')) continue;
@@ -152,15 +153,15 @@ describe('fairness', () => {
     }
   });
   it('the bell leaves twice the time a clean run needs, and never under one and a half times', () => {
-    for (let served = 0; served < 60; served++) for (const d of DISHES) {
+    for (let served = 0; served < 80; served++) for (const d of DISHES) {
       const l = levelFor(served, false);
       expect(bellFor(d.steps.length, served)).toBeGreaterThanOrEqual((served <= 14 ? 2 : 1.5) * (l.fall + l.interval * d.steps.length));
     }
   });
   it('gets harder, then levels off, and leaves time to see things coming', () => {
     expect(levelFor(5, false).fall).toBeLessThan(levelFor(0, false).fall);
-    expect(levelFor(99, false)).toEqual(levelFor(34, false));
-    expect(levelFor(99, false).fall).toBeGreaterThan(1.3);
+    expect(levelFor(99, false)).toEqual(levelFor(50, false));
+    expect(levelFor(99, false).fall).toBeGreaterThan(1.1);
     expect(levelFor(9, true)).toEqual(levelFor(0, true));
   });
 });
