@@ -2,9 +2,6 @@
 # for testing only: Google Play needs the signed bundle from `eas build --profile production`.
 name: android test build
 on:
-  push:
-    branches: [feature/rebuild]
-    paths-ignore: ['**.md', 'design/**', 'docs/**']
   workflow_dispatch:
 permissions:
   contents: read
